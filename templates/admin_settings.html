@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings — AlumniConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-wrapper" id="dashboardWrapper">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <span class="logo-badge">🎓</span>
+                    <div>
+                        <div class="brand-text">AlumniConnect</div>
+                        <div class="brand-subtext">Engagement System</div>
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <div class="sidebar-section-label">Main Menu</div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="{{ url_for('admin_alumni') }}" class="nav-item"><i class="bi bi-people-fill"></i> Alumni</a>
+                <a href="{{ url_for('admin_events') }}" class="nav-item"><i class="bi bi-calendar-event-fill"></i> Events</a>
+                <a href="{{ url_for('admin_upload_excel') }}" class="nav-item"><i class="bi bi-upload"></i> Upload Excel</a>
+                <a href="{{ url_for('admin_segmentation') }}" class="nav-item"><i class="bi bi-search"></i> Segmentation</a>
+                <a href="{{ url_for('admin_invitations') }}" class="nav-item"><i class="bi bi-file-earmark-text-fill"></i> PDF Invitations</a>
+                <a href="{{ url_for('admin_bulk_emails') }}" class="nav-item"><i class="bi bi-envelope-fill"></i> Emails</a>
+                <a href="{{ url_for('admin_email_logs') }}" class="nav-item"><i class="bi bi-journal-text"></i> Email Logs</a>
+                <a href="{{ url_for('admin_automation_logs') }}" class="nav-item"><i class="bi bi-robot"></i> Automation Logs</a>
+                <a href="{{ url_for('admin_reports') }}" class="nav-item"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+                <a href="{{ url_for('admin_settings') }}" class="nav-item active"><i class="bi bi-gear-fill"></i> Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="admin-avatar">{{ admin_username[0] | upper }}</div>
+                    <div class="user-card-text">
+                        <div class="user-card-name">Admin User</div>
+                        <div class="user-card-email">{{ admin_username }}@university.edu</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin_logout') }}" class="nav-item logout-item">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <!-- Topbar -->
+            <div class="topbar d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0">Settings</h4>
+                    <p class="text-muted small mb-0">AlumniConnect &rsaquo; Settings</p>
+                </div>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} py-2 small mt-3">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="row g-4 mt-2 mb-4">
+
+                <!-- Admin Profile -->
+                <div class="col-lg-6">
+                    <div class="panel-card mb-4">
+                        <h6 class="panel-title mb-1"><i class="bi bi-person-circle me-2"></i>Admin Profile</h6>
+                        <p class="panel-sub">Your account details</p>
+                        {% if admin_profile %}
+                        <div class="settings-info-row">
+                            <span class="settings-info-label">Username</span>
+                            <span class="settings-info-value">{{ admin_profile.username }}</span>
+                        </div>
+                        <div class="settings-info-row">
+                            <span class="settings-info-label">Email</span>
+                            <span class="settings-info-value">{{ admin_profile.email }}</span>
+                        </div>
+                        <div class="settings-info-row">
+                            <span class="settings-info-label">Member Since</span>
+                            <span class="settings-info-value">{{ admin_profile.created_at.strftime('%d %b %Y') if admin_profile.created_at else '—' }}</span>
+                        </div>
+                        {% else %}
+                        <p class="text-muted small">Profile data unavailable.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="panel-card">
+                        <h6 class="panel-title mb-1"><i class="bi bi-shield-lock me-2"></i>Change Password</h6>
+                        <p class="panel-sub">Update your admin login password</p>
+                        <form method="POST" action="{{ url_for('admin_settings_change_password') }}">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Current Password</label>
+                                <input type="password" name="current_password" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">New Password</label>
+                                <input type="password" name="new_password" class="form-control" required minlength="6">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Confirm New Password</label>
+                                <input type="password" name="confirm_password" class="form-control" required minlength="6">
+                            </div>
+                            <button type="submit" class="btn btn-light-cta">
+                                <i class="bi bi-check-lg me-1"></i> Update Password
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- SMTP Configuration -->
+                <div class="col-lg-6">
+                    <div class="panel-card">
+                        <h6 class="panel-title mb-1"><i class="bi bi-envelope-gear me-2"></i>SMTP Configuration</h6>
+                        <p class="panel-sub">Used for sending credential and invitation emails</p>
+
+                        {% if smtp_configured %}
+                        <div class="smtp-status smtp-status-ok">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <div>
+                                <div class="fw-semibold">Configured</div>
+                                <div class="small">Sending as {{ smtp_email_masked }}</div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="smtp-status smtp-status-warn">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <div>
+                                <div class="fw-semibold">Not Configured</div>
+                                <div class="small">Emails will fail to send until this is set up.</div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <p class="text-muted small mt-3 mb-2">
+                            For security, SMTP credentials are set via environment variables, not through this page:
+                        </p>
+                        <pre class="settings-code-block">SMTP_EMAIL=your-address@gmail.com
+SMTP_APP_PASSWORD=your-16-char-app-password</pre>
+                        <p class="text-muted small mb-0">
+                            Generate a Gmail App Password at
+                            <a href="https://myaccount.google.com/apppasswords" target="_blank">myaccount.google.com/apppasswords</a>
+                            (requires 2-Step Verification enabled).
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarClose').addEventListener('click', () => {
+            document.getElementById('dashboardWrapper').classList.toggle('sidebar-collapsed');
+        });
+    </script>
+</body>
+</html>

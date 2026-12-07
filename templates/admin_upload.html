@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Excel — AlumniConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-wrapper" id="dashboardWrapper">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <span class="logo-badge">🎓</span>
+                    <div>
+                        <div class="brand-text">AlumniConnect</div>
+                        <div class="brand-subtext">Engagement System</div>
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <div class="sidebar-section-label">Main Menu</div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="{{ url_for('admin_alumni') }}" class="nav-item"><i class="bi bi-people-fill"></i> Alumni</a>
+                <a href="{{ url_for('admin_events') }}" class="nav-item"><i class="bi bi-calendar-event-fill"></i> Events</a>
+                <a href="{{ url_for('admin_upload_excel') }}" class="nav-item active"><i class="bi bi-upload"></i> Upload Excel</a>
+                <a href="{{ url_for('admin_segmentation') }}" class="nav-item"><i class="bi bi-search"></i> Segmentation</a>
+                <a href="{{ url_for('admin_invitations') }}" class="nav-item"><i class="bi bi-file-earmark-text-fill"></i> PDF Invitations</a>
+                <a href="{{ url_for('admin_bulk_emails') }}" class="nav-item"><i class="bi bi-envelope-fill"></i> Emails</a>
+                <a href="{{ url_for('admin_email_logs') }}" class="nav-item"><i class="bi bi-journal-text"></i> Email Logs</a>
+                <a href="{{ url_for('admin_automation_logs') }}" class="nav-item"><i class="bi bi-robot"></i> Automation Logs</a>
+                <a href="{{ url_for('admin_reports') }}" class="nav-item"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+                <a href="{{ url_for('admin_settings') }}" class="nav-item"><i class="bi bi-gear-fill"></i> Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="admin-avatar">{{ admin_username[0] | upper }}</div>
+                    <div class="user-card-text">
+                        <div class="user-card-name">Admin User</div>
+                        <div class="user-card-email">{{ admin_username }}@university.edu</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin_logout') }}" class="nav-item logout-item">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <!-- Topbar -->
+            <div class="topbar d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0">Upload Excel</h4>
+                    <p class="text-muted small mb-0">AlumniConnect &rsaquo; Upload Excel</p>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <button class="icon-btn position-relative">
+                        <i class="bi bi-bell"></i>
+                        <span class="notif-dot"></span>
+                    </button>
+                    <div class="dropdown">
+                        <button class="admin-pill dropdown-toggle" data-bs-toggle="dropdown">
+                            <span class="admin-avatar-sm">{{ admin_username[0] | upper }}</span>
+                            Admin
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Profile</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_logout') }}">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} py-2 small mt-3">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Upload panel -->
+            <div class="panel-card mt-4">
+                <form method="POST" action="{{ url_for('admin_alumni_upload') }}" enctype="multipart/form-data" id="uploadForm">
+                    <div class="dropzone" id="dropzone">
+                        <input type="file" name="excel_file" id="fileInput" accept=".xlsx,.csv" required hidden>
+                        <div class="dropzone-icon">📤</div>
+                        <h5 class="dropzone-title">Drag &amp; Drop Excel File</h5>
+                        <p class="dropzone-sub">or click to browse from your computer</p>
+                        <div class="dropzone-badges">
+                            <span class="ext-badge">.xlsx</span>
+                            <span class="ext-badge">.csv</span>
+                        </div>
+                        <p class="dropzone-filename" id="dropzoneFilename"></p>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Upload results (only shown right after an upload) -->
+            {% if upload_result %}
+            <div class="panel-card mt-4">
+                <h6 class="panel-title mb-1">Upload Results</h6>
+                <p class="panel-sub">
+                    {{ upload_result.total_rows }} row(s) processed —
+                    {{ upload_result.added|length }} added,
+                    {{ upload_result.skipped_duplicates|length }} duplicates skipped,
+                    {{ upload_result.errors|length }} errors.
+                </p>
+
+                {% if upload_result.added %}
+                <div class="temp-password-warning mb-3">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    These temporary passwords are shown <strong>only once</strong> — copy them now.
+                    In Phase 8 these will be emailed automatically instead.
+                </div>
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm data-table">
+                        <thead>
+                            <tr><th>Name</th><th>Email</th><th>Temporary Password</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for a in upload_result.added %}
+                            <tr>
+                                <td>{{ a.name }}</td>
+                                <td>{{ a.email }}</td>
+                                <td><code>{{ a.temp_password }}</code></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                {% if upload_result.errors %}
+                <div class="error-list">
+                    <strong class="small">Rows with errors:</strong>
+                    <ul class="small mb-0">
+                        {% for err in upload_result.errors %}
+                        <li>{{ err }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <a href="{{ url_for('admin_alumni') }}" class="btn btn-outline-primary btn-sm mt-3">
+                    <i class="bi bi-people-fill me-1"></i> View Alumni Management
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- Required format -->
+            <div class="panel-card mt-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="panel-title mb-0">Required Excel Format</h6>
+                    <a href="{{ url_for('admin_alumni_template') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-download me-1"></i> Download Template
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm data-table">
+                        <thead>
+                            <tr>
+                                <th>NAME</th>
+                                <th>EMAIL</th>
+                                <th>DEPARTMENT</th>
+                                <th>GRADUATION_YEAR</th>
+                                <th>PHONE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Priya Sharma</td>
+                                <td class="text-primary">priya.sharma@example.com</td>
+                                <td>Computer Science</td>
+                                <td>2022</td>
+                                <td>+91 98765 43210</td>
+                            </tr>
+                            <tr>
+                                <td>Rahul Verma</td>
+                                <td class="text-primary">rahul.verma@example.com</td>
+                                <td>Mechanical Eng.</td>
+                                <td>2021</td>
+                                <td>+91 87654 32109</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="panel-sub mb-0 mt-2">
+                    Column names must match exactly (case-insensitive). Each new alumnus gets a random
+                    temporary password (shown once after upload) and must set their own password on first login.
+                </p>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarClose').addEventListener('click', () => {
+            document.getElementById('dashboardWrapper').classList.toggle('sidebar-collapsed');
+        });
+
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const filenameDisplay = document.getElementById('dropzoneFilename');
+        const uploadForm = document.getElementById('uploadForm');
+
+        dropzone.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length) {
+                filenameDisplay.textContent = `Selected: ${fileInput.files[0].name} — uploading...`;
+                uploadForm.submit();
+            }
+        });
+
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add('dropzone-active');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evt => {
+            dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove('dropzone-active');
+            });
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length) {
+                fileInput.files = files;
+                filenameDisplay.textContent = `Selected: ${files[0].name} — uploading...`;
+                uploadForm.submit();
+            }
+        });
+    </script>
+</body>
+</html>

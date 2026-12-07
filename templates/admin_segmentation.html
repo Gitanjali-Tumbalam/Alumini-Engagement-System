@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Segmentation — AlumniConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-wrapper" id="dashboardWrapper">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <span class="logo-badge">🎓</span>
+                    <div>
+                        <div class="brand-text">AlumniConnect</div>
+                        <div class="brand-subtext">Engagement System</div>
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <div class="sidebar-section-label">Main Menu</div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="{{ url_for('admin_alumni') }}" class="nav-item"><i class="bi bi-people-fill"></i> Alumni</a>
+                <a href="{{ url_for('admin_events') }}" class="nav-item"><i class="bi bi-calendar-event-fill"></i> Events</a>
+                <a href="{{ url_for('admin_upload_excel') }}" class="nav-item"><i class="bi bi-upload"></i> Upload Excel</a>
+                <a href="{{ url_for('admin_segmentation') }}" class="nav-item active"><i class="bi bi-search"></i> Segmentation</a>
+                <a href="{{ url_for('admin_invitations') }}" class="nav-item"><i class="bi bi-file-earmark-text-fill"></i> PDF Invitations</a>
+                <a href="{{ url_for('admin_bulk_emails') }}" class="nav-item"><i class="bi bi-envelope-fill"></i> Emails</a>
+                <a href="{{ url_for('admin_email_logs') }}" class="nav-item"><i class="bi bi-journal-text"></i> Email Logs</a>
+                <a href="{{ url_for('admin_automation_logs') }}" class="nav-item"><i class="bi bi-robot"></i> Automation Logs</a>
+                <a href="{{ url_for('admin_reports') }}" class="nav-item"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+                <a href="{{ url_for('admin_settings') }}" class="nav-item"><i class="bi bi-gear-fill"></i> Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="admin-avatar">{{ admin_username[0] | upper }}</div>
+                    <div class="user-card-text">
+                        <div class="user-card-name">Admin User</div>
+                        <div class="user-card-email">{{ admin_username }}@university.edu</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin_logout') }}" class="nav-item logout-item">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <!-- Topbar -->
+            <div class="topbar d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0">Alumni Segmentation</h4>
+                    <p class="text-muted small mb-0">AlumniConnect &rsaquo; Alumni Segmentation</p>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <button class="icon-btn position-relative">
+                        <i class="bi bi-bell"></i>
+                        <span class="notif-dot"></span>
+                    </button>
+                    <div class="dropdown">
+                        <button class="admin-pill dropdown-toggle" data-bs-toggle="dropdown">
+                            <span class="admin-avatar-sm">{{ admin_username[0] | upper }}</span>
+                            Admin
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Profile</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_logout') }}">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} py-2 small mt-3">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Filter form lives as a sibling (not nested) -- selects below reference it via form="filterForm" -->
+            <form method="GET" action="{{ url_for('admin_segmentation') }}" id="filterForm"></form>
+
+            <form method="POST" action="{{ url_for('admin_invitations_generate') }}" id="segmentForm">
+            <div class="row g-4 mt-2">
+
+                <!-- Left: filters -->
+                <div class="col-lg-4">
+                    <div class="panel-card mb-4">
+                        <h6 class="panel-title">Segment Filters</h6>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Graduation Year</label>
+                            <select name="graduation_year" form="filterForm" class="form-select" onchange="document.getElementById('filterForm').submit()">
+                                <option value="">All Graduation Years</option>
+                                {% for y in grad_years %}
+                                <option value="{{ y }}" {% if selected_year == y|string %}selected{% endif %}>{{ y }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Department</label>
+                            <select name="department" form="filterForm" class="form-select" onchange="document.getElementById('filterForm').submit()">
+                                <option value="">All Departments</option>
+                                {% for d in departments %}
+                                <option value="{{ d }}" {% if selected_department == d %}selected{% endif %}>{{ d }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <a href="{{ url_for('admin_segmentation') }}" class="btn btn-outline-primary w-100 btn-sm">Clear All Filters</a>
+                    </div>
+
+                    <div class="panel-card mb-4">
+                        <label class="form-label small fw-semibold mb-2">Event for Invitations</label>
+                        <select name="event_id" form="segmentForm" class="form-select" required>
+                            <option value="">Select an event...</option>
+                            {% for ev in events_list %}
+                            <option value="{{ ev.event_id }}">{{ ev.title }}</option>
+                            {% endfor %}
+                        </select>
+                        <p class="text-muted small mb-0 mt-2">Required to generate PDF invitations.</p>
+                    </div>
+
+                    <div class="mini-stat-card mb-3">
+                        <span>Total Alumni</span>
+                        <strong class="text-primary">{{ total_alumni }}</strong>
+                    </div>
+                    <div class="mini-stat-card">
+                        <span>Selected Alumni</span>
+                        <strong class="text-success" id="selectedCount">0</strong>
+                    </div>
+                </div>
+
+                <!-- Right: preview table -->
+                <div class="col-lg-8">
+                    <div class="panel-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="panel-title mb-0">Filtered Alumni Preview <span class="text-muted fw-normal">({{ alumni_list|length }} results)</span></h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="selectAllSeg" checked>
+                                <label class="form-check-label small" for="selectAllSeg">Select all</label>
+                            </div>
+                        </div>
+
+                        {% if alumni_list %}
+                        <div class="table-responsive">
+                            <table class="table table-sm data-table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th style="width:36px"></th>
+                                        <th>ALUMNI ID</th>
+                                        <th>NAME</th>
+                                        <th>EMAIL</th>
+                                        <th>DEPARTMENT</th>
+                                        <th>YEAR</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for a in alumni_list %}
+                                    <tr>
+                                        <td>
+                                            <input class="form-check-input seg-checkbox" type="checkbox"
+                                                   name="alumni_ids" value="{{ a.alumni_id }}" form="segmentForm" checked>
+                                        </td>
+                                        <td class="text-primary fw-semibold">ALU{{ '%03d' | format(a.alumni_id) }}</td>
+                                        <td>
+                                            <span class="avatar-circle">{{ a.name[0] | upper }}</span>
+                                            {{ a.name }}
+                                        </td>
+                                        <td>{{ a.email }}</td>
+                                        <td>{{ a.department or '—' }}</td>
+                                        <td>{{ a.graduation_year or '—' }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-people fs-1 d-block mb-2"></i>
+                            No alumni match this filter.
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-3 mt-4 mb-4">
+                        <button type="submit" class="btn btn-light-cta px-4" id="generatePdfBtn" disabled
+                                formaction="{{ url_for('admin_invitations_generate') }}">
+                            <i class="bi bi-file-earmark-pdf-fill me-1"></i> Generate PDF Invitations (<span class="btnCount">0</span>)
+                        </button>
+                    </div>
+                </div>
+            </div>
+            </form>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarClose').addEventListener('click', () => {
+            document.getElementById('dashboardWrapper').classList.toggle('sidebar-collapsed');
+        });
+
+        const selectAll = document.getElementById('selectAllSeg');
+        const checkboxes = document.querySelectorAll('.seg-checkbox');
+        const selectedCountEl = document.getElementById('selectedCount');
+        const generateBtn = document.getElementById('generatePdfBtn');
+        const btnCounts = document.querySelectorAll('.btnCount');
+
+        function updateCounts() {
+            const count = Array.from(checkboxes).filter(cb => cb.checked).length;
+            selectedCountEl.textContent = count;
+            btnCounts.forEach(el => el.textContent = count);
+            generateBtn.disabled = count === 0;
+        }
+
+        if (selectAll) {
+            selectAll.addEventListener('change', () => {
+                checkboxes.forEach(cb => cb.checked = selectAll.checked);
+                updateCounts();
+            });
+        }
+        checkboxes.forEach(cb => cb.addEventListener('change', updateCounts));
+        updateCounts();
+    </script>
+</body>
+</html>

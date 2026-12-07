@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — AlumniConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-wrapper" id="dashboardWrapper">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <span class="logo-badge">🎓</span>
+                    <div>
+                        <div class="brand-text">AlumniConnect</div>
+                        <div class="brand-subtext">Engagement System</div>
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <div class="sidebar-section-label">Main Menu</div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-item active">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="{{ url_for('admin_alumni') }}" class="nav-item"><i class="bi bi-people-fill"></i> Alumni</a>
+                <a href="{{ url_for('admin_events') }}" class="nav-item"><i class="bi bi-calendar-event-fill"></i> Events</a>
+                <a href="{{ url_for('admin_upload_excel') }}" class="nav-item"><i class="bi bi-upload"></i> Upload Excel</a>
+                <a href="{{ url_for('admin_segmentation') }}" class="nav-item"><i class="bi bi-search"></i> Segmentation</a>
+                <a href="{{ url_for('admin_invitations') }}" class="nav-item"><i class="bi bi-file-earmark-text-fill"></i> PDF Invitations</a>
+                <a href="{{ url_for('admin_bulk_emails') }}" class="nav-item"><i class="bi bi-envelope-fill"></i> Emails</a>
+                <a href="{{ url_for('admin_email_logs') }}" class="nav-item"><i class="bi bi-journal-text"></i> Email Logs</a>
+                <a href="{{ url_for('admin_automation_logs') }}" class="nav-item"><i class="bi bi-robot"></i> Automation Logs</a>
+                <a href="{{ url_for('admin_reports') }}" class="nav-item"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+                <a href="{{ url_for('admin_settings') }}" class="nav-item"><i class="bi bi-gear-fill"></i> Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="admin-avatar">{{ admin_username[0] | upper }}</div>
+                    <div class="user-card-text">
+                        <div class="user-card-name">Admin User</div>
+                        <div class="user-card-email">{{ admin_username }}@university.edu</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin_logout') }}" class="nav-item logout-item">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <!-- Topbar -->
+            <div class="topbar d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0">Dashboard</h4>
+                    <p class="text-muted small mb-0">AlumniConnect &rsaquo; Dashboard</p>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <button class="icon-btn position-relative">
+                        <i class="bi bi-bell"></i>
+                        <span class="notif-dot"></span>
+                    </button>
+                    <div class="dropdown">
+                        <button class="admin-pill dropdown-toggle" data-bs-toggle="dropdown">
+                            <span class="admin-avatar-sm">{{ admin_username[0] | upper }}</span>
+                            Admin
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Profile</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_logout') }}">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} py-2 small mt-3">{{ message | safe }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Quick actions -->
+            <div class="quick-actions-row mt-4">
+                <a href="{{ url_for('admin_upload_excel') }}" class="qa-btn qa-blue"><i class="bi bi-plus-lg"></i> Upload Excel</a>
+                <a href="{{ url_for('admin_event_create') }}" class="qa-btn qa-green"><i class="bi bi-plus-lg"></i> Create Event</a>
+                <a href="#" class="qa-btn qa-purple"><i class="bi bi-plus-lg"></i> Send Invitations</a>
+                <a href="#" class="qa-btn qa-orange"><i class="bi bi-plus-lg"></i> View Reports</a>
+            </div>
+
+            <!-- Stat cards -->
+            <div class="row g-3 mt-1">
+                <div class="col-md-4">
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box bg-blue-tint"><i class="bi bi-people-fill text-primary"></i></div>
+                        <div class="stat-text-block">
+                            <div class="stat-num-v2" data-source="mysql:alumni">{{ stats.total_alumni }}</div>
+                            <div class="stat-label-v2">Total Alumni</div>
+                            <div class="stat-delta delta-blue">{{ stats.total_alumni_delta }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box bg-teal-tint"><i class="bi bi-calendar-event-fill text-teal"></i></div>
+                        <div class="stat-text-block">
+                            <div class="stat-num-v2" data-source="mysql:events">{{ stats.total_events }}</div>
+                            <div class="stat-label-v2">Total Events</div>
+                            <div class="stat-delta delta-green">{{ stats.total_events_delta }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box bg-yellow-tint"><i class="bi bi-envelope-fill text-warning"></i></div>
+                        <div class="stat-text-block">
+                            <div class="stat-num-v2" data-source="mysql:invitations">{{ stats.invitations_sent }}</div>
+                            <div class="stat-label-v2">Invitations Sent</div>
+                            <div class="stat-delta delta-blue">Emailed with PDF attached</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box bg-purple-tint"><i class="bi bi-hourglass-split text-purple"></i></div>
+                        <div class="stat-text-block">
+                            <div class="stat-num-v2" data-source="mysql:invitations">{{ stats.pending_invitations }}</div>
+                            <div class="stat-label-v2">Pending Invitations</div>
+                            <div class="stat-delta delta-muted">Generated, not yet emailed</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box bg-green-tint"><i class="bi bi-check-circle-fill text-success"></i></div>
+                        <div class="stat-text-block">
+                            <div class="stat-num-v2" data-source="mysql:email_logs">{{ stats.successful_emails }}</div>
+                            <div class="stat-label-v2">Successful Emails</div>
+                            <div class="stat-delta delta-green">Delivered via SMTP</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box bg-red-tint"><i class="bi bi-x-circle-fill text-danger"></i></div>
+                        <div class="stat-text-block">
+                            <div class="stat-num-v2" data-source="mysql:email_logs">{{ stats.failed_emails }}</div>
+                            <div class="stat-label-v2">Failed Emails</div>
+                            <div class="stat-delta delta-red">See Email Logs for details</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Line chart + donut (Robot Framework generated) -->
+            <div class="row g-4 mt-1">
+                <div class="col-lg-8">
+                    <div class="panel-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="panel-title mb-0">Invitations Sent Per Month</h6>
+                                <p class="panel-sub">Delivered vs Failed — generated by Robot Framework</p>
+                            </div>
+                            <form method="POST" action="{{ url_for('admin_dashboard_generate_analytics') }}">
+                                <button type="submit" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-robot me-1"></i> {{ 'Refresh' if analytics_monthly else 'Generate' }} Analytics
+                                </button>
+                            </form>
+                        </div>
+                        {% if analytics_monthly %}
+                        <div class="chart-box">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                        <p class="text-muted small mt-2 mb-0">
+                            Last generated {{ analytics_generated_at.strftime('%d %b %Y, %I:%M %p') if analytics_generated_at else '' }} by Robot Framework —
+                            <a href="{{ url_for('admin_automation_logs') }}">View automation log</a>
+                        </p>
+                        {% else %}
+                        <div class="empty-chart-state">
+                            <i class="bi bi-bar-chart-line"></i>
+                            <p>No analytics generated yet</p>
+                            <span class="text-muted small">Click "Generate Analytics" above to run the Robot Framework task</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="panel-card h-100">
+                        <h6 class="panel-title mb-0">Email Status</h6>
+                        <p class="panel-sub">Delivered / Failed / Pending — Robot Framework</p>
+                        {% if analytics_email_status %}
+                        <div class="chart-box chart-box-sm">
+                            <canvas id="donutChart"></canvas>
+                        </div>
+                        <div class="pie-legend mt-2">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span><i class="legend-dot" style="background:#16a34a"></i> Delivered</span>
+                                <strong>{{ analytics_email_status.delivered }}</strong>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span><i class="legend-dot" style="background:#dc2626"></i> Failed</span>
+                                <strong>{{ analytics_email_status.failed }}</strong>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span><i class="legend-dot" style="background:#f59e0b"></i> Pending</span>
+                                <strong>{{ analytics_email_status.pending }}</strong>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="empty-chart-state empty-chart-state-sm">
+                            <i class="bi bi-envelope"></i>
+                            <p>No analytics generated yet</p>
+                            <span class="text-muted small">Use the button on the left to run the Robot Framework task</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar chart + Pie chart -->
+            <div class="row g-4 mt-1">
+                <div class="col-lg-6">
+                    <div class="panel-card">
+                        <h6 class="panel-title mb-0">Alumni by Graduation Year</h6>
+                        <p class="panel-sub">Total alumni registered per batch — source: <code>mysql: alumni</code></p>
+                        {% if chart_alumni_by_year.labels %}
+                        <div class="chart-box">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                        {% else %}
+                        <div class="empty-chart-state">
+                            <i class="bi bi-bar-chart"></i>
+                            <p>No alumni data yet</p>
+                            <span class="text-muted small">Upload alumni via Excel to populate this chart</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="panel-card">
+                        <h6 class="panel-title mb-0">Alumni by Department</h6>
+                        <p class="panel-sub">Distribution — source: <code>mysql: alumni</code></p>
+                        {% if chart_alumni_by_dept.labels %}
+                        <div class="d-flex align-items-center gap-4">
+                            <div class="chart-box chart-box-sm flex-shrink-0">
+                                <canvas id="pieChart"></canvas>
+                            </div>
+                            <div class="pie-legend" id="pieLegend">
+                                {% for label in chart_alumni_by_dept.labels %}
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span><i class="legend-dot pie-legend-dot" data-index="{{ loop.index0 }}"></i> {{ label }}</span>
+                                    <strong>{{ chart_alumni_by_dept.data[loop.index0] }}</strong>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="empty-chart-state">
+                            <i class="bi bi-pie-chart"></i>
+                            <p>No department data yet</p>
+                            <span class="text-muted small">Upload alumni via Excel to populate this chart</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent activity -->
+            <div class="row g-4 mt-1 mb-4">
+                <div class="col-12">
+                    <div class="panel-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="panel-title mb-0">Recent Activity</h6>
+                            <span class="text-muted small">source: <code>mysql: alumni, events</code></span>
+                        </div>
+                        <div class="activity-feed">
+                            {% for item in recent_activity %}
+                            <div class="activity-row">
+                                <span class="activity-dot" style="background:{{ item.color }}"></span>
+                                <div class="activity-text">
+                                    <div class="activity-title">{{ item.title }}</div>
+                                    <div class="activity-desc">{{ item.desc }}</div>
+                                </div>
+                                <div class="activity-time">{{ item.time_ago }}</div>
+                            </div>
+                            {% else %}
+                            <div class="empty-chart-state">
+                                <i class="bi bi-clock-history"></i>
+                                <p>No activity yet</p>
+                                <span class="text-muted small">Activity will appear here as alumni are added and events are created</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        // Sidebar collapse toggle
+        document.getElementById('sidebarClose').addEventListener('click', () => {
+            document.getElementById('dashboardWrapper').classList.toggle('sidebar-collapsed');
+        });
+
+        // ============================================
+        // All chart data below comes from Flask/Jinja variables,
+        // which are populated from real MySQL queries in app.py.
+        // No numbers in this file are hardcoded.
+        // ============================================
+
+        const tooltipStyle = {
+            backgroundColor: '#0f172a',
+            titleColor: '#fff',
+            bodyColor: '#e2e8f0',
+            padding: 12,
+            cornerRadius: 10,
+            titleFont: { family: 'Poppins', weight: '600', size: 13 },
+            bodyFont: { family: 'Segoe UI', size: 12 },
+            displayColors: true,
+            boxPadding: 4
+        };
+
+        const palette = ['#2563eb', '#16a34a', '#f59e0b', '#7c3aed', '#ec4899', '#0891b2', '#dc2626', '#0d9488'];
+
+        // ---------- Line chart: Invitations Sent Per Month (Robot Framework snapshot) ----------
+        const analyticsMonthly = {{ analytics_monthly | tojson }};
+
+        if (analyticsMonthly.length > 0) {
+            const monthLabels = analyticsMonthly.map(r => r.month);
+            const deliveredData = analyticsMonthly.map(r => Number(r.delivered) || 0);
+            const failedData = analyticsMonthly.map(r => Number(r.failed) || 0);
+
+            new Chart(document.getElementById('monthlyChart'), {
+                type: 'line',
+                data: {
+                    labels: monthLabels,
+                    datasets: [
+                        {
+                            label: 'Delivered',
+                            data: deliveredData,
+                            borderColor: '#16a34a',
+                            backgroundColor: 'rgba(22,163,74,0.08)',
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#16a34a'
+                        },
+                        {
+                            label: 'Failed',
+                            data: failedData,
+                            borderColor: '#dc2626',
+                            backgroundColor: 'rgba(220,38,38,0.06)',
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#dc2626'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 900, easing: 'easeOutQuart' },
+                    plugins: {
+                        legend: { display: true, position: 'top', labels: { boxWidth: 10, font: { size: 11 } } },
+                        tooltip: tooltipStyle
+                    },
+                    scales: {
+                        y: { grid: { color: '#eef0f4' }, ticks: { precision: 0 } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // ---------- Donut chart: Email Status (Robot Framework snapshot) ----------
+        const analyticsEmailStatus = {{ analytics_email_status | tojson }};
+
+        if (analyticsEmailStatus) {
+            new Chart(document.getElementById('donutChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Delivered', 'Failed', 'Pending'],
+                    datasets: [{
+                        data: [
+                            Number(analyticsEmailStatus.delivered) || 0,
+                            Number(analyticsEmailStatus.failed) || 0,
+                            Number(analyticsEmailStatus.pending) || 0
+                        ],
+                        backgroundColor: ['#16a34a', '#dc2626', '#f59e0b'],
+                        borderWidth: 3,
+                        borderColor: '#fff',
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 900, easing: 'easeOutQuart' },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            ...tooltipStyle,
+                            callbacks: {
+                                label: (item) => `${item.label}: ${item.formattedValue}`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ---------- Bar chart: Alumni by Graduation Year (source: mysql: alumni) ----------
+        const barLabels = {{ chart_alumni_by_year.labels | tojson }};
+        const barData = {{ chart_alumni_by_year.data | tojson }};
+
+        if (barLabels.length > 0) {
+            new Chart(document.getElementById('barChart'), {
+                type: 'bar',
+                data: {
+                    labels: barLabels,
+                    datasets: [{
+                        label: 'Alumni',
+                        data: barData,
+                        backgroundColor: '#2563eb',
+                        hoverBackgroundColor: '#1d4ed8',
+                        borderRadius: 6,
+                        maxBarThickness: 34
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 900, easing: 'easeOutQuart' },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            ...tooltipStyle,
+                            callbacks: {
+                                title: (items) => `Batch ${items[0].label}`,
+                                label: (item) => `Alumni: ${item.formattedValue}`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { grid: { color: '#eef0f4' }, ticks: { precision: 0 } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // ---------- Pie chart: Alumni by Department (source: mysql: alumni) ----------
+        const pieLabels = {{ chart_alumni_by_dept.labels | tojson }};
+        const pieData = {{ chart_alumni_by_dept.data | tojson }};
+
+        if (pieLabels.length > 0) {
+            const pieColors = pieLabels.map((_, i) => palette[i % palette.length]);
+
+            new Chart(document.getElementById('pieChart'), {
+                type: 'pie',
+                data: {
+                    labels: pieLabels,
+                    datasets: [{
+                        data: pieData,
+                        backgroundColor: pieColors,
+                        borderWidth: 3,
+                        borderColor: '#fff',
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 900, easing: 'easeOutQuart' },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            ...tooltipStyle,
+                            callbacks: {
+                                label: (item) => `${item.label}: ${item.formattedValue}`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Color the legend dots to match the chart
+            document.querySelectorAll('.pie-legend-dot').forEach(dot => {
+                const idx = parseInt(dot.getAttribute('data-index'), 10);
+                dot.style.background = palette[idx % palette.length];
+            });
+        }
+
+
+        // Animated count-up for stat card numbers
+        document.querySelectorAll('.stat-num-v2').forEach(el => {
+            const target = parseInt(el.textContent.replace(/,/g, ''), 10);
+            if (isNaN(target)) return;
+            let current = 0;
+            const duration = 1000;
+            const stepTime = 16;
+            const steps = duration / stepTime;
+            const increment = target / steps;
+            const counter = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    el.textContent = target.toLocaleString();
+                    clearInterval(counter);
+                } else {
+                    el.textContent = Math.floor(current).toLocaleString();
+                }
+            }, stepTime);
+        });
+    </script>
+</body>
+</html>

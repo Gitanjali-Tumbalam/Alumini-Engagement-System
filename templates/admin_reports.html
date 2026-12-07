@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports — AlumniConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-wrapper" id="dashboardWrapper">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <span class="logo-badge">🎓</span>
+                    <div>
+                        <div class="brand-text">AlumniConnect</div>
+                        <div class="brand-subtext">Engagement System</div>
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <div class="sidebar-section-label">Main Menu</div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="{{ url_for('admin_alumni') }}" class="nav-item"><i class="bi bi-people-fill"></i> Alumni</a>
+                <a href="{{ url_for('admin_events') }}" class="nav-item"><i class="bi bi-calendar-event-fill"></i> Events</a>
+                <a href="{{ url_for('admin_upload_excel') }}" class="nav-item"><i class="bi bi-upload"></i> Upload Excel</a>
+                <a href="{{ url_for('admin_segmentation') }}" class="nav-item"><i class="bi bi-search"></i> Segmentation</a>
+                <a href="{{ url_for('admin_invitations') }}" class="nav-item"><i class="bi bi-file-earmark-text-fill"></i> PDF Invitations</a>
+                <a href="{{ url_for('admin_bulk_emails') }}" class="nav-item"><i class="bi bi-envelope-fill"></i> Emails</a>
+                <a href="{{ url_for('admin_email_logs') }}" class="nav-item"><i class="bi bi-journal-text"></i> Email Logs</a>
+                <a href="{{ url_for('admin_automation_logs') }}" class="nav-item"><i class="bi bi-robot"></i> Automation Logs</a>
+                <a href="{{ url_for('admin_reports') }}" class="nav-item active"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+                <a href="{{ url_for('admin_settings') }}" class="nav-item"><i class="bi bi-gear-fill"></i> Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="admin-avatar">{{ admin_username[0] | upper }}</div>
+                    <div class="user-card-text">
+                        <div class="user-card-name">Admin User</div>
+                        <div class="user-card-email">{{ admin_username }}@university.edu</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin_logout') }}" class="nav-item logout-item">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <!-- Topbar -->
+            <div class="topbar d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0">Reports</h4>
+                    <p class="text-muted small mb-0">AlumniConnect &rsaquo; Reports</p>
+                </div>
+                <a href="{{ url_for('admin_reports_export_pdf') }}" class="btn btn-light-cta">
+                    <i class="bi bi-file-earmark-pdf-fill me-1"></i> Export as PDF
+                </a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} py-2 small mt-3">{{ message | safe }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Summary cards -->
+            <div class="row g-3 mt-2">
+                <div class="col-md-3">
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box bg-blue-tint"><i class="bi bi-people-fill text-primary"></i></div>
+                        <div class="stat-text-block">
+                            <div class="stat-num-v2" data-source="mysql:alumni">{{ summary.total_alumni }}</div>
+                            <div class="stat-label-v2">Total Alumni</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box bg-teal-tint"><i class="bi bi-calendar-event-fill text-teal"></i></div>
+                        <div class="stat-text-block">
+                            <div class="stat-num-v2" data-source="mysql:events">{{ summary.total_events }}</div>
+                            <div class="stat-label-v2">Total Events</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box bg-purple-tint"><i class="bi bi-file-earmark-text-fill text-purple"></i></div>
+                        <div class="stat-text-block">
+                            <div class="stat-num-v2" data-source="mysql:invitations">{{ summary.total_invitations }}</div>
+                            <div class="stat-label-v2">Invitations Sent</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box bg-green-tint"><i class="bi bi-check2-square text-success"></i></div>
+                        <div class="stat-text-block">
+                            <div class="stat-num-v2" data-source="mysql:rsvp">{{ summary.total_rsvps }}</div>
+                            <div class="stat-label-v2">Total RSVPs</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Per-event RSVP breakdown -->
+            <div class="panel-card mt-4 mb-4">
+                <h6 class="panel-title mb-1">Event RSVP Breakdown</h6>
+                <p class="panel-sub">How alumni responded to each event's invitations</p>
+
+                {% if event_breakdown %}
+                <div class="table-responsive">
+                    <table class="table table-sm data-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>EVENT</th>
+                                <th>DATE</th>
+                                <th>SENT</th>
+                                <th>ACCEPTED</th>
+                                <th>DECLINED</th>
+                                <th>MAYBE</th>
+                                <th>NO RESPONSE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in event_breakdown %}
+                            <tr>
+                                <td class="fw-semibold">{{ row.title }}</td>
+                                <td class="small text-muted">{{ row.event_date.strftime('%d %b %Y') if row.event_date else '—' }}</td>
+                                <td>{{ row.invitations_sent or 0 }}</td>
+                                <td><span class="status-pill status-active">{{ row.accepted_count or 0 }}</span></td>
+                                <td><span class="status-pill status-fail">{{ row.declined_count or 0 }}</span></td>
+                                <td><span class="status-pill status-pending">{{ row.maybe_count or 0 }}</span></td>
+                                <td><span class="status-pill status-muted">{{ row.no_response_count or 0 }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-bar-chart fs-1 d-block mb-2"></i>
+                    No events yet — create one to see engagement data here.
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Per-student RSVP details -->
+            <div class="panel-card mb-4">
+                <h6 class="panel-title mb-1">Student RSVP Details</h6>
+                <p class="panel-sub">Individual responses from every alumnus who has RSVP'd</p>
+
+                {% if rsvp_details %}
+                <div class="table-responsive">
+                    <table class="table table-sm data-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>ALUMNUS</th>
+                                <th>EMAIL</th>
+                                <th>DEPARTMENT</th>
+                                <th>EVENT</th>
+                                <th>RESPONSE</th>
+                                <th>RESPONDED AT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rsvp_details %}
+                            <tr>
+                                <td class="fw-semibold">{{ row.alumni_name }}</td>
+                                <td class="small text-muted">{{ row.alumni_email }}</td>
+                                <td class="small text-muted">{{ row.department or '—' }}</td>
+                                <td>{{ row.event_title }}</td>
+                                <td>
+                                    {% if row.status == 'accepted' %}
+                                    <span class="status-pill status-active">Accepted</span>
+                                    {% elif row.status == 'declined' %}
+                                    <span class="status-pill status-fail">Declined</span>
+                                    {% else %}
+                                    <span class="status-pill status-pending">Maybe</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ row.responded_at.strftime('%d %b %Y, %I:%M %p') if row.responded_at else '—' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-person-check fs-1 d-block mb-2"></i>
+                    No RSVP responses yet.
+                </div>
+                {% endif %}
+            </div>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarClose').addEventListener('click', () => {
+            document.getElementById('dashboardWrapper').classList.toggle('sidebar-collapsed');
+        });
+    </script>
+</body>
+</html>

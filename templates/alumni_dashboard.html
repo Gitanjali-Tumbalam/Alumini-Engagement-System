@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard — AlumniConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body class="alumni-body">
+
+    <!-- Top nav -->
+    <nav class="navbar navbar-expand-lg sticky-top alumni-navbar">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('alumni_dashboard') }}">
+                <span class="logo-badge">🎓</span>
+                <span class="brand-text">AlumniConnect</span>
+            </a>
+            <div class="d-none d-lg-flex align-items-center gap-4 ms-auto me-4 nav-links">
+                <a href="{{ url_for('alumni_dashboard') }}">Dashboard</a>
+                <a href="#">My Profile</a>
+                <a href="{{ url_for('alumni_invitations') }}">My Invitations</a>
+                <a href="{{ url_for('alumni_invitations') }}#history">Event History</a>
+            </div>
+            <a href="{{ url_for('alumni_logout') }}" class="btn btn-outline-primary btn-sm px-3">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} py-2 small">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Welcome banner -->
+        <div class="welcome-banner mb-4">
+            <h3 class="mb-1">Welcome back, {{ alumni_name }} 👋</h3>
+            <p class="mb-0 text-white-50">Here's what's new for you today.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="panel-card h-100">
+                    <h6 class="panel-title"><i class="bi bi-calendar-event-fill me-2"></i>Upcoming Events</h6>
+                    {% if upcoming_events %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for ev in upcoming_events %}
+                        <div class="upcoming-event-row">
+                            {% if ev.banner_image %}
+                            <img src="{{ url_for('static', filename='uploads/events/' + ev.banner_image) }}" class="upcoming-event-thumb" alt="{{ ev.title }}">
+                            {% else %}
+                            <div class="upcoming-event-thumb upcoming-event-thumb-placeholder">
+                                <i class="bi bi-calendar-event"></i>
+                            </div>
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">{{ ev.title }}</div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-calendar3 me-1"></i>{{ ev.event_date.strftime('%d %b %Y') }}
+                                    {% if ev.event_time %} &middot; {{ ev.event_time | display_time }}{% endif %}
+                                </div>
+                                {% if ev.venue %}
+                                <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ ev.venue }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="activity-empty text-center text-muted py-5">
+                        <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+                        No upcoming events yet — check back soon!
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="panel-card h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="panel-title mb-0"><i class="bi bi-envelope-paper-fill me-2"></i>Latest Invitations</h6>
+                        {% if latest_invitations %}
+                        <a href="{{ url_for('alumni_invitations') }}" class="small">View all &rarr;</a>
+                        {% endif %}
+                    </div>
+                    {% if latest_invitations %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for inv in latest_invitations %}
+                        <div class="latest-invite-row">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="fw-semibold">{{ inv.event_title }}</div>
+                                {% if inv.rsvp_status == 'accepted' %}
+                                <span class="status-pill status-active">Accepted</span>
+                                {% elif inv.rsvp_status == 'declined' %}
+                                <span class="status-pill status-fail">Declined</span>
+                                {% elif inv.rsvp_status == 'maybe' %}
+                                <span class="status-pill status-pending">Maybe</span>
+                                {% else %}
+                                <span class="status-pill status-muted">Not Responded</span>
+                                {% endif %}
+                            </div>
+                            <div class="text-muted small mb-2">
+                                <i class="bi bi-calendar3 me-1"></i>{{ inv.event_date.strftime('%d %b %Y') }}
+                            </div>
+                            {% if not inv.rsvp_status %}
+                            <form method="POST" action="{{ url_for('alumni_rsvp', event_id=inv.event_id) }}" class="d-flex gap-2">
+                                <input type="hidden" name="next" value="alumni_dashboard">
+                                <button type="submit" name="status" value="accepted" class="btn btn-sm rsvp-btn rsvp-accept">✅ Accept</button>
+                                <button type="submit" name="status" value="declined" class="btn btn-sm rsvp-btn rsvp-decline">❌ Decline</button>
+                                <button type="submit" name="status" value="maybe" class="btn btn-sm rsvp-btn rsvp-maybe">❓ Maybe</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="activity-empty text-center text-muted py-5">
+                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                        You have no invitations yet.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

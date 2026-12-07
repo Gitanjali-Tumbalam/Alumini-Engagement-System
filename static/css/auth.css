@@ -1,0 +1,205 @@
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--navy), var(--blue-dark));
+    position: relative;
+    overflow: hidden;
+    padding: 24px;
+}
+.auth-page::before {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    width: 900px;
+    height: 900px;
+    top: 50%;
+    right: -320px;
+    transform: translateY(-50%);
+    background: radial-gradient(circle at 35% 35%, rgba(96,165,250,0.35) 0%, rgba(59,130,246,0.18) 45%, rgba(37,99,235,0.05) 70%, transparent 75%);
+}
+
+.auth-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+    position: relative;
+    z-index: 1;
+}
+
+.auth-title {
+    font-weight: 700;
+    color: #0f172a;
+}
+.auth-sub {
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.auth-card .form-label {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: #374151;
+}
+.auth-card .form-control {
+    border-radius: 10px;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+}
+.auth-card .form-control:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+}
+
+.auth-card a {
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 500;
+}
+.auth-card a:hover {
+    text-decoration: underline;
+}
+
+/* ============================================
+   Split-screen auth layout (Admin Login)
+   ============================================ */
+.split-auth {
+    display: flex;
+    min-height: 100vh;
+}
+
+.split-left {
+    flex: 1;
+    background: linear-gradient(135deg, var(--navy), var(--blue-dark));
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 60px;
+    color: #fff;
+}
+.split-left::before {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    width: 800px;
+    height: 800px;
+    top: 50%;
+    right: -280px;
+    transform: translateY(-50%);
+    background: radial-gradient(circle at 35% 35%, rgba(96,165,250,0.3) 0%, rgba(59,130,246,0.15) 45%, transparent 72%);
+}
+.split-left-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+}
+
+.split-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 48px;
+}
+.split-brand .brand-text { color: #fff; }
+
+.split-heading {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 800;
+    font-size: 2.6rem;
+    line-height: 1.2;
+    margin-bottom: 18px;
+}
+.split-sub {
+    color: #cbd5e1;
+    font-size: 1rem;
+    margin-bottom: 40px;
+}
+
+.split-feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.split-feature {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 0.95rem;
+}
+.split-feature-icon {
+    width: 34px; height: 34px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+
+.split-right {
+    flex: 1;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+.split-form-box {
+    width: 100%;
+    max-width: 420px;
+}
+.split-form-title {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 6px;
+}
+.split-form-sub {
+    color: #6b7280;
+    font-size: 0.92rem;
+    margin-bottom: 28px;
+}
+
+.input-icon-wrap {
+    position: relative;
+}
+.input-icon-wrap i.bi-person,
+.input-icon-wrap i.bi-lock {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+}
+.input-icon-wrap .form-control {
+    padding-left: 40px;
+}
+.toggle-eye {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    cursor: pointer;
+}
+
+.forgot-link {
+    color: var(--blue);
+    text-decoration: none;
+}
+.forgot-link:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+    .split-auth { flex-direction: column; }
+    .split-left, .split-right { padding: 40px 28px; }
+    .split-heading { font-size: 2rem; }
+}

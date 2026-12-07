@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login — AlumniConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+
+    <div class="split-auth">
+
+        <!-- Left panel -->
+        <div class="split-left">
+            <div class="split-left-inner">
+                <div class="split-brand">
+                    <span class="logo-badge">🎓</span>
+                    <span class="brand-text">AlumniConnect</span>
+                </div>
+
+                <h1 class="split-heading">Welcome back,<br>Admin</h1>
+                <p class="split-sub">
+                    Manage your alumni network, send event invitations,
+                    and track engagement — all from one powerful dashboard.
+                </p>
+
+                <div class="split-feature-list">
+                    <div class="split-feature">
+                        <span class="split-feature-icon">👥</span>
+                        <span>12,450 alumni records managed</span>
+                    </div>
+                    <div class="split-feature">
+                        <span class="split-feature-icon">📧</span>
+                        <span>94,200 invitations sent this year</span>
+                    </div>
+                    <div class="split-feature">
+                        <span class="split-feature-icon">📊</span>
+                        <span>Real-time analytics &amp; reports</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right panel -->
+        <div class="split-right">
+            <div class="split-form-box">
+                <h2 class="split-form-title">Sign In</h2>
+                <p class="split-form-sub">Enter your credentials to access the admin panel</p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} py-2 small">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('admin_login') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Username or Email</label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-person"></i>
+                            <input type="text" name="username" class="form-control" placeholder="admin@university.edu" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" name="password" id="passwordField" class="form-control" placeholder="Enter your password" required>
+                            <i class="bi bi-eye toggle-eye" id="togglePassword"></i>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="rememberMe">
+                            <label class="form-check-label small" for="rememberMe">Remember me</label>
+                        </div>
+                        <a href="#" class="small forgot-link">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-light-cta w-100 py-2">Sign In to Dashboard &rarr;</button>
+                </form>
+
+                <p class="text-center small mt-4 mb-0">
+                    <a href="/">&larr; Back to Home</a> &nbsp;|&nbsp;
+                    <a href="{{ url_for('alumni_login') }}">Alumni Login</a>
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const toggle = document.getElementById('togglePassword');
+        const pwd = document.getElementById('passwordField');
+        toggle.addEventListener('click', () => {
+            const type = pwd.type === 'password' ? 'text' : 'password';
+            pwd.type = type;
+            toggle.classList.toggle('bi-eye');
+            toggle.classList.toggle('bi-eye-slash');
+        });
+    </script>
+</body>
+</html>

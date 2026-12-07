@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Management — AlumniConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-wrapper" id="dashboardWrapper">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <span class="logo-badge">🎓</span>
+                    <div>
+                        <div class="brand-text">AlumniConnect</div>
+                        <div class="brand-subtext">Engagement System</div>
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <div class="sidebar-section-label">Main Menu</div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="{{ url_for('admin_alumni') }}" class="nav-item active">
+                    <i class="bi bi-people-fill"></i> Alumni
+                </a>
+                <a href="{{ url_for('admin_events') }}" class="nav-item"><i class="bi bi-calendar-event-fill"></i> Events</a>
+                <a href="{{ url_for('admin_upload_excel') }}" class="nav-item"><i class="bi bi-upload"></i> Upload Excel</a>
+                <a href="{{ url_for('admin_segmentation') }}" class="nav-item"><i class="bi bi-search"></i> Segmentation</a>
+                <a href="{{ url_for('admin_invitations') }}" class="nav-item"><i class="bi bi-file-earmark-text-fill"></i> PDF Invitations</a>
+                <a href="{{ url_for('admin_bulk_emails') }}" class="nav-item"><i class="bi bi-envelope-fill"></i> Emails</a>
+                <a href="{{ url_for('admin_email_logs') }}" class="nav-item"><i class="bi bi-journal-text"></i> Email Logs</a>
+                <a href="{{ url_for('admin_automation_logs') }}" class="nav-item"><i class="bi bi-robot"></i> Automation Logs</a>
+                <a href="{{ url_for('admin_reports') }}" class="nav-item"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+                <a href="{{ url_for('admin_settings') }}" class="nav-item"><i class="bi bi-gear-fill"></i> Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="admin-avatar">{{ admin_username[0] | upper }}</div>
+                    <div class="user-card-text">
+                        <div class="user-card-name">Admin User</div>
+                        <div class="user-card-email">{{ admin_username }}@university.edu</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin_logout') }}" class="nav-item logout-item">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <!-- Topbar -->
+            <div class="topbar d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0">Alumni Management</h4>
+                    <p class="text-muted small mb-0">AlumniConnect &rsaquo; Alumni</p>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <button class="icon-btn position-relative">
+                        <i class="bi bi-bell"></i>
+                        <span class="notif-dot"></span>
+                    </button>
+                    <div class="dropdown">
+                        <button class="admin-pill dropdown-toggle" data-bs-toggle="dropdown">
+                            <span class="admin-avatar-sm">{{ admin_username[0] | upper }}</span>
+                            Admin
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Profile</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_logout') }}">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} py-2 small mt-3">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Action buttons -->
+            <div class="quick-actions-row mt-4">
+                <a href="{{ url_for('admin_alumni_add') }}" class="qa-btn qa-blue"><i class="bi bi-person-plus-fill"></i> Add Alumni</a>
+                <a href="{{ url_for('admin_upload_excel') }}" class="qa-btn qa-green"><i class="bi bi-upload"></i> Upload Excel</a>
+                <a href="{{ url_for('admin_alumni_template') }}" class="qa-btn qa-purple"><i class="bi bi-download"></i> Download Sample Excel</a>
+            </div>
+
+            <!-- Search + Filters -->
+            <div class="panel-card mt-4">
+                <form method="GET" action="{{ url_for('admin_alumni') }}" class="row g-2 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label small">Search</label>
+                        <input type="text" name="search" class="form-control" placeholder="Search by name or email..."
+                               value="{{ search }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Department</label>
+                        <select name="department" class="form-select">
+                            <option value="">All Departments</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept }}" {% if dept == department_filter %}selected{% endif %}>{{ dept }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Graduation Year</label>
+                        <select name="graduation_year" class="form-select">
+                            <option value="">All Years</option>
+                            {% for yr in grad_years %}
+                            <option value="{{ yr }}" {% if yr|string == year_filter %}selected{% endif %}>{{ yr }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-light-cta flex-fill"><i class="bi bi-search"></i></button>
+                        {% if search or department_filter or year_filter %}
+                        <a href="{{ url_for('admin_alumni') }}" class="btn btn-outline-primary flex-fill">Clear</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+
+            <!-- Alumni table -->
+            <div class="panel-card mt-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="panel-title mb-0">All Alumni</h6>
+                    <span class="text-muted small">{{ total_count }} total</span>
+                </div>
+
+                {% if alumni_list %}
+                <form method="POST" action="{{ url_for('admin_alumni_send_invitations') }}" id="invitationsForm">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="selectAllAlumni">
+                        <label class="form-check-label small" for="selectAllAlumni">Select all on this page</label>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary btn-sm" id="sendInvitationsBtn" disabled
+                            onclick="return confirm('Send login invitation emails to the selected alumni? Each will receive a new temporary password.');">
+                        <i class="bi bi-envelope-fill me-1"></i> Send Invitations
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm data-table align-middle">
+                        <thead>
+                            <tr>
+                                <th style="width:36px"></th>
+                                <th>ALUMNI ID</th>
+                                <th>NAME</th>
+                                <th>EMAIL</th>
+                                <th>DEPARTMENT</th>
+                                <th>GRAD. YEAR</th>
+                                <th>PHONE</th>
+                                <th>STATUS</th>
+                                <th class="text-end">ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in alumni_list %}
+                            <tr>
+                                <td>
+                                    <input class="form-check-input alumni-checkbox" type="checkbox"
+                                           name="alumni_ids" value="{{ a.alumni_id }}">
+                                </td>
+                                <td class="text-primary fw-semibold">ALU{{ '%03d' | format(a.alumni_id) }}</td>
+                                <td>{{ a.name }}</td>
+                                <td>{{ a.email }}</td>
+                                <td>{{ a.department or '—' }}</td>
+                                <td>{{ a.graduation_year or '—' }}</td>
+                                <td>{{ a.phone or '—' }}</td>
+                                <td>
+                                    {% if a.must_change_password %}
+                                    <span class="status-pill status-pending">Needs Password Change</span>
+                                    {% else %}
+                                    <span class="status-pill status-active">Active</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <button type="button" class="row-action-btn" title="View"
+                                            data-bs-toggle="modal" data-bs-target="#viewModal"
+                                            data-id="ALU{{ '%03d' | format(a.alumni_id) }}"
+                                            data-name="{{ a.name }}"
+                                            data-email="{{ a.email }}"
+                                            data-department="{{ a.department or '—' }}"
+                                            data-year="{{ a.graduation_year or '—' }}"
+                                            data-phone="{{ a.phone or '—' }}"
+                                            data-status="{{ 'Needs Password Change' if a.must_change_password else 'Active' }}"
+                                            data-created="{{ a.created_at.strftime('%d %b %Y') if a.created_at else '—' }}">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <a href="{{ url_for('admin_alumni_edit', alumni_id=a.alumni_id) }}" class="row-action-btn" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button" class="row-action-btn row-action-danger" title="Delete"
+                                            data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                            data-id="{{ a.alumni_id }}" data-name="{{ a.name }}">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                </form>
+
+                <!-- Pagination -->
+                {% if total_pages > 1 %}
+                <nav class="mt-3">
+                    <ul class="pagination pagination-sm justify-content-center mb-0">
+                        <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('admin_alumni', page=page-1, search=search, department=department_filter, graduation_year=year_filter) }}">Previous</a>
+                        </li>
+                        {% for p in range(1, total_pages + 1) %}
+                        <li class="page-item {% if p == page %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('admin_alumni', page=p, search=search, department=department_filter, graduation_year=year_filter) }}">{{ p }}</a>
+                        </li>
+                        {% endfor %}
+                        <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('admin_alumni', page=page+1, search=search, department=department_filter, graduation_year=year_filter) }}">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+                {% endif %}
+
+                {% else %}
+                <div class="empty-chart-state">
+                    <i class="bi bi-people"></i>
+                    <p>No alumni found</p>
+                    <span class="text-muted small">
+                        {% if search or department_filter or year_filter %}
+                        Try adjusting your search or filters.
+                        {% else %}
+                        Get started by adding an alumnus or uploading an Excel file.
+                        {% endif %}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+
+        </main>
+    </div>
+
+    <!-- View Modal -->
+    <div class="modal fade" id="viewModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Alumnus Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table table-borderless table-sm mb-0">
+                        <tr><td class="text-muted">Alumni ID</td><td class="fw-semibold" id="viewId"></td></tr>
+                        <tr><td class="text-muted">Name</td><td class="fw-semibold" id="viewName"></td></tr>
+                        <tr><td class="text-muted">Email</td><td id="viewEmail"></td></tr>
+                        <tr><td class="text-muted">Department</td><td id="viewDepartment"></td></tr>
+                        <tr><td class="text-muted">Graduation Year</td><td id="viewYear"></td></tr>
+                        <tr><td class="text-muted">Phone</td><td id="viewPhone"></td></tr>
+                        <tr><td class="text-muted">Status</td><td id="viewStatus"></td></tr>
+                        <tr><td class="text-muted">Added On</td><td id="viewCreated"></td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete Alumnus</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">Are you sure you want to delete <strong id="deleteName"></strong>? This cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
+                    <form id="deleteForm" method="POST" action="">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarClose').addEventListener('click', () => {
+            document.getElementById('dashboardWrapper').classList.toggle('sidebar-collapsed');
+        });
+
+        // Populate View modal from the clicked row's data attributes
+        document.getElementById('viewModal').addEventListener('show.bs.modal', (event) => {
+            const btn = event.relatedTarget;
+            document.getElementById('viewId').textContent = btn.getAttribute('data-id');
+            document.getElementById('viewName').textContent = btn.getAttribute('data-name');
+            document.getElementById('viewEmail').textContent = btn.getAttribute('data-email');
+            document.getElementById('viewDepartment').textContent = btn.getAttribute('data-department');
+            document.getElementById('viewYear').textContent = btn.getAttribute('data-year');
+            document.getElementById('viewPhone').textContent = btn.getAttribute('data-phone');
+            document.getElementById('viewStatus').textContent = btn.getAttribute('data-status');
+            document.getElementById('viewCreated').textContent = btn.getAttribute('data-created');
+        });
+
+        // Populate Delete modal + set the form action dynamically
+        document.getElementById('deleteModal').addEventListener('show.bs.modal', (event) => {
+            const btn = event.relatedTarget;
+            const id = btn.getAttribute('data-id');
+            const name = btn.getAttribute('data-name');
+            document.getElementById('deleteName').textContent = name;
+            document.getElementById('deleteForm').action = `/admin/alumni/delete/${id}`;
+        });
+
+        // Select-all checkbox + enable "Send Invitations" only when something is checked
+        const selectAll = document.getElementById('selectAllAlumni');
+        const checkboxes = document.querySelectorAll('.alumni-checkbox');
+        const sendBtn = document.getElementById('sendInvitationsBtn');
+
+        function updateSendBtnState() {
+            const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
+            if (sendBtn) sendBtn.disabled = !anyChecked;
+        }
+
+        if (selectAll) {
+            selectAll.addEventListener('change', () => {
+                checkboxes.forEach(cb => cb.checked = selectAll.checked);
+                updateSendBtnState();
+            });
+        }
+        checkboxes.forEach(cb => cb.addEventListener('change', updateSendBtnState));
+    </script>
+</body>
+</html>

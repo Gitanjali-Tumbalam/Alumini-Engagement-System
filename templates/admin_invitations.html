@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Invitations — AlumniConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-wrapper" id="dashboardWrapper">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <span class="logo-badge">🎓</span>
+                    <div>
+                        <div class="brand-text">AlumniConnect</div>
+                        <div class="brand-subtext">Engagement System</div>
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <div class="sidebar-section-label">Main Menu</div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="{{ url_for('admin_alumni') }}" class="nav-item"><i class="bi bi-people-fill"></i> Alumni</a>
+                <a href="{{ url_for('admin_events') }}" class="nav-item"><i class="bi bi-calendar-event-fill"></i> Events</a>
+                <a href="{{ url_for('admin_upload_excel') }}" class="nav-item"><i class="bi bi-upload"></i> Upload Excel</a>
+                <a href="{{ url_for('admin_segmentation') }}" class="nav-item"><i class="bi bi-search"></i> Segmentation</a>
+                <a href="{{ url_for('admin_invitations') }}" class="nav-item active"><i class="bi bi-file-earmark-text-fill"></i> PDF Invitations</a>
+                <a href="{{ url_for('admin_bulk_emails') }}" class="nav-item"><i class="bi bi-envelope-fill"></i> Emails</a>
+                <a href="{{ url_for('admin_email_logs') }}" class="nav-item"><i class="bi bi-journal-text"></i> Email Logs</a>
+                <a href="{{ url_for('admin_automation_logs') }}" class="nav-item"><i class="bi bi-robot"></i> Automation Logs</a>
+                <a href="{{ url_for('admin_reports') }}" class="nav-item"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+                <a href="{{ url_for('admin_settings') }}" class="nav-item"><i class="bi bi-gear-fill"></i> Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="admin-avatar">{{ admin_username[0] | upper }}</div>
+                    <div class="user-card-text">
+                        <div class="user-card-name">Admin User</div>
+                        <div class="user-card-email">{{ admin_username }}@university.edu</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin_logout') }}" class="nav-item logout-item">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <!-- Topbar -->
+            <div class="topbar d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0">PDF Invitations</h4>
+                    <p class="text-muted small mb-0">AlumniConnect &rsaquo; PDF Invitations</p>
+                </div>
+                <div class="d-flex gap-2">
+                    {% if invitations_list %}
+                    <a href="{{ url_for('admin_invitations_download_all') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-file-earmark-zip me-1"></i> Download All as ZIP
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('admin_segmentation') }}" class="btn btn-light-cta">
+                        <i class="bi bi-plus-lg me-1"></i> Generate New Invitations
+                    </a>
+                </div>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} py-2 small mt-3">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="panel-card mt-4 mb-4">
+                <h6 class="panel-title mb-3">All Generated Invitations <span class="text-muted fw-normal">({{ invitations_list|length }})</span></h6>
+
+                {% if invitations_list %}
+                <div class="table-responsive">
+                    <table class="table table-sm data-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>ALUMNUS</th>
+                                <th>EMAIL</th>
+                                <th>EVENT</th>
+                                <th>STATUS</th>
+                                <th>GENERATED</th>
+                                <th class="text-end">ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for inv in invitations_list %}
+                            <tr>
+                                <td>{{ inv.alumni_name }}</td>
+                                <td>{{ inv.alumni_email }}</td>
+                                <td>{{ inv.event_title }}</td>
+                                <td>
+                                    {% if inv.status == 'sent' %}
+                                    <span class="status-pill status-active">Sent</span>
+                                    {% elif inv.status == 'failed' %}
+                                    <span class="status-pill status-fail">Failed</span>
+                                    {% else %}
+                                    <span class="status-pill status-pending">Generated</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">{{ inv.generated_at.strftime('%d %b %Y, %H:%M') if inv.generated_at else '—' }}</td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('admin_invitation_download', invitation_id=inv.invitation_id) }}" class="row-action-btn" title="Download">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-file-earmark-pdf fs-1 d-block mb-2"></i>
+                    No invitations generated yet.
+                    <div class="mt-3">
+                        <a href="{{ url_for('admin_segmentation') }}" class="btn btn-light-cta btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i> Generate Invitations
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarClose').addEventListener('click', () => {
+            document.getElementById('dashboardWrapper').classList.toggle('sidebar-collapsed');
+        });
+    </script>
+</body>
+</html>
